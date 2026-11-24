@@ -69,6 +69,10 @@ if [[ ! -d "$DIR/.git" ]]; then
   git clone --branch "$BRANCH" "$REPO" "$DIR"
 fi
 chown -R "$APP_USER:$APP_USER" "$DIR"
+# Node-RED's container runs as uid 1000 and writes in its folder (mounted as /data: node_modules, the buffer):
+# give it the folder, and keep it group-writable so the app user can still update it with git pull.
+chown -R "1000:$APP_USER" "$DIR/gateway-iot/node-red"
+chmod -R g+rwX "$DIR/gateway-iot/node-red"
 as_app() { sudo -u "$APP_USER" -H "$@"; }
 cd "$DIR"
 
