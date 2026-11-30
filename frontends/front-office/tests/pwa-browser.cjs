@@ -200,7 +200,10 @@ function pass(name) { checks.push(name); console.log("PASS: " + name); }
     let content = fs.readFileSync(filename);
     // This origin tests only pwa.js and sw.js: it has no IAM or operational backend.
     // Leave the login overlay hidden instead of starting monitor.js against a fake API.
-    if (route === "/" || route === "/index.html") content = Buffer.from(content.toString().replace(/<script src="monitor\.js"( defer)?><\/script>/, ""));
+    // Keep only pwa.js: monitor.js needs the real backend, and reports.js / notify.js / Chart.js depend on monitor.js
+    // (its "auth"), so without it they would throw "auth is not defined".
+    if (route === "/" || route === "/index.html") content = Buffer.from(content.toString()
+      .replace(/<script src="(vendor\/chart\.umd\.min|monitor|reports|notify)\.js"( defer)?><\/script>\s*/g, ""));
     if (route === "/sw.js") content = Buffer.from(content.toString().replace(/CACHE_PREFIX \+ "[^"]+"/, 'CACHE_PREFIX + "' + version + '"'));
     if (route === "/monitor.css") content = Buffer.concat([content, Buffer.from("\n/* " + version + " */")]);
     response.writeHead(200, { "Content-Type": types[path.extname(filename)] || "application/octet-stream", "Cache-Control": "no-store" });
