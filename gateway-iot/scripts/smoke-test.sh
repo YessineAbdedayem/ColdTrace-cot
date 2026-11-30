@@ -234,16 +234,27 @@ env_value() {
   grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r'
 }
 
+# POST a fault to the simulator's Node-RED control API from inside its container (no host port needed).
+sim_fault() {
+  docker compose exec -T simulator node -e '
+    fetch("http://localhost:4000/faults", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: process.argv[1], signal: AbortSignal.timeout(5000)})
+      .then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));' "$1"
+}
+
+incident_open_for_s02() {
+  (( "$(mongo_eval "print(db.incidents.countDocuments({sensorId: 'S02', status: 'open'}))")" >= 1 ))
+}
+
+# Drive a real fault through the simulator and confirm the backend opens an incident. The live
+# WebSocket-latency assertion now lives in the Java suite (middleware/tests, HostingSmokeIT).
 check_alerts() {
-  local since result=0 user=operateur password
-  password="$(env_value IAM_OPERATOR_PASSWORD)"
-  if [[ -z "$password" ]]; then
-    user="$(env_value IAM_ADMIN_USER)"; user="${user:-admin}"
-    password="$(env_value IAM_ADMIN_PASSWORD)"
-  fi
+  local since result=0
   since="$(mongo_eval "print(new Date().toISOString())")"
   mongo_eval "db.incidents.deleteMany({sensorId: 'S02', status: 'open'})" >/dev/null
-  docker compose exec -T -e IAM_USERNAME="$user" -e IAM_PASSWORD="$password" simulator node alert-e2e.js || result=1
+  sim_fault '{"sensorId":"S02","fault":"temp_rise"}' || result=1
+  wait_until 30 incident_open_for_s02 || result=1
+  sim_fault '{"sensorId":"S02","fault":"none"}' || true
   # Test incidents should not count in KPIs later.
   mongo_eval "db.incidents.deleteMany({sensorId: 'S02', openedAt: {\$gte: ISODate('$since')}})" >/dev/null
   return "$result"

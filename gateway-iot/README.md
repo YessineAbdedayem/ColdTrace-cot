@@ -150,11 +150,12 @@ The smoke test takes about four minutes. It checks:
 - that the eight services are running (with `iam`);
 - that telemetry and gateway status reach MongoDB through the API;
 - that duplicates and bad messages are handled;
-- a WebSocket alert in under 10 seconds, then the incident closing, by warming sensor S02. For this, `alert-e2e.js`
-  logs in as `operateur`, or as the admin when `IAM_OPERATOR_PASSWORD` is empty, with the passwords from `.env`;
+- that warming sensor S02 (a `temp_rise` fault through the simulator's control API) opens an incident, which then
+  closes once the fault is cleared;
 - replay, by stopping the cloud broker briefly.
 
-While it runs, any simulator faults you set are cleared. Simulator model tests run with `cd simulator && npm test`.
+While it runs, any simulator faults you set are cleared. The end-to-end WebSocket alert (token, live event and
+latency) and the gateway/simulator behaviour are covered by the Java suite (`middleware/tests`).
 
 ## Test a cloud outage
 

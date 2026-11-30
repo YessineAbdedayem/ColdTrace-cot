@@ -373,16 +373,17 @@ curl -X POST http://localhost:4000/faults/clear
 
 ### 9. Alertes en temps réel par WebSocket
 
+L'alerte WebSocket de bout en bout (jeton, événement en direct et latence) est vérifiée par la suite Java
+(`middleware/tests`, `HostingSmokeIT`). Pour la déclencher à la main, injectez une panne sur S02 via l'API de
+contrôle du simulateur (Node-RED), suivez l'incident, puis annulez la panne :
+
 ```bash
-docker compose exec -e IAM_USERNAME=operateur -e IAM_PASSWORD="$(grep ^IAM_OPERATOR_PASSWORD= .env | cut -d= -f2-)" \
-  simulator node alert-e2e.js
+curl -X POST http://localhost:4000/faults -H 'Content-Type: application/json' -d '{"sensorId":"S02","fault":"temp_rise"}'
+# l'incident temperature s'ouvre (visible dans l'UI ou dans MongoDB) ; puis :
+curl -X POST http://localhost:4000/faults -H 'Content-Type: application/json' -d '{"sensorId":"S02","fault":"none"}'
 ```
 
-Le script se connecte d'abord au serveur de connexion, car le WebSocket demande un jeton. Il ouvre ensuite
-`ws://api:8080/ws/alerts?access_token=...`, réchauffe S02 et attend l'alerte, puis il annule la panne et attend la
-fermeture.
-
-**Attendu :** `Alert for S02 at 4.x C, ... ms after the reading`, puis `Incident closed at ...`.
+**Attendu :** un incident `temperature` sur S02 passe à `open`, puis à `closed` après le retour à la normale.
 
 Le script commence par annuler **toutes** les pannes : ne pas le lancer pendant les tests 5 à 7.
 

@@ -183,22 +183,26 @@ services:
         aliases: [coldtrace.test, www.coldtrace.test, api.coldtrace.test, iam.coldtrace.test, admin.coldtrace.test]
     restart: unless-stopped
 
+  # Fake ESP32 sensors as a Node-RED flow (./simulator/flows.json), replacing the former Node service.
+  # Publishes telemetry to the site broker and serves the fault-control API on :4000 (SIM_CONTROL_URL).
+  # In production, real ESP32 sensors publish to the site broker instead of this service.
   simulator:
-    image: node:22-alpine
+    image: nodered/node-red:4.1
     depends_on: [site-broker]
-    working_dir: /app
     ports:
-      - "127.0.0.1:${SIM_CONTROL_PORT:-4000}:${SIM_CONTROL_PORT:-4000}"
+      - "127.0.0.1:${SIM_CONTROL_PORT:-4000}:4000"
     environment:
-      BROKER_URL: mqtt://site-broker:1883
-      SIM_INTERVAL_MS: ${SIM_INTERVAL_MS}
+      PORT: "4000"
+      SITE_BROKER_HOST: site-broker
+      SITE_BROKER_PORT: "1883"
+      SITE_ID: ${SITE_ID}
       SIM_BAD_RATE: ${SIM_BAD_RATE}
       SIM_RANDOM_DOOR: ${SIM_RANDOM_DOOR:-false}
       SIM_FAULTS: ${SIM_FAULTS:-}
-      SIM_CONTROL_PORT: ${SIM_CONTROL_PORT:-4000}
     volumes:
-      - ./simulator:/app
-    command: sh -c "npm install --no-audit --no-fund && npm start"
+      - ./simulator:/source:ro
+    tmpfs: ["/data:uid=1000,gid=1000"]
+    entrypoint: ["sh", "-c", "cp /source/flows.json /source/settings.js /source/sensors.json /data/ && exec ./entrypoint.sh"]
     restart: unless-stopped
 
 volumes:

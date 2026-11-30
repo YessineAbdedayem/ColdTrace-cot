@@ -102,8 +102,9 @@ From `gateway-iot/`, `docker compose logs -f wildfly` shows the WildFly's logs (
 also checks that WildFly serves the front-office and the API, but it removes selected test incidents and resets
 simulator faults; use it only on a disposable test dataset.
 
-The CI workflow [wildfly-platform.yml](../../.github/workflows/wildfly-platform.yml) runs `tests/hosting-smoke.cjs` and
-`tests/pwa-browser.cjs` against an isolated stack (`tests/hosting.compose.yml`, published on port 13443).
+The CI workflow [wildfly-platform.yml](../../.github/workflows/wildfly-platform.yml) runs the Java integration suite
+(`middleware/tests`: `HostingSmokeIT` and `PwaBrowserIT`) against an isolated stack (`tests/hosting.compose.yml`,
+published on port 13443).
 
 ## Install as an application
 
@@ -182,30 +183,29 @@ remove the offline shell; visit online again to prepare it.
 
 ## Automated PWA checks
 
-From this folder:
+The PWA checks are part of the Java integration suite (`middleware/tests`, Playwright for Java).
+From the repository root, with a JDK 21 and Maven and the stack running:
 
 ```powershell
-npm ci
-npm test
-npx playwright install chromium
+$env:FRONT_OFFICE_URL = 'https://www.coldtrace.test:13443'
 $env:PWA_TEST_USER = 'operateur'
 # Set PWA_TEST_PASSWORD to this dedicated test account's password without committing it.
-npm run test:browser
+mvn -f middleware/tests exec:java@install-browsers
+mvn -f middleware/tests test "-Dgroups=browser"
 ```
 
-These are development tools, excluded from the Docker image. Unit tests validate
-manifest/icons, shell-only caching, offline fallback, update activation and cache
-cleanup. The browser runner requires the live stack and checks install eligibility,
-four required viewport sizes plus mobile landscape, service-worker control, offline
-reload, blocked actions, backend failure with the browser still online, and recovery.
-An isolated temporary localhost server tests two shell versions and safe updates;
-it never replaces operational data in the running app.
+The manifest/icon identity is a fast unit check (`ServiceWorkerManifestIT`, no browser needed, run
+under `-Dgroups=hosting`). The browser runner (`PwaBrowserIT`) requires the live stack and checks
+install eligibility, four required viewport sizes plus mobile landscape, service-worker control,
+offline reload, blocked actions, backend failure with the browser still online, and recovery. An
+isolated temporary localhost server tests two shell versions and safe updates; it never replaces
+operational data in the running app.
 
 To use an installed Chrome instead of downloading test Chromium:
 
 ```powershell
 $env:BROWSER_EXECUTABLE = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-npm run test:browser
+mvn -f middleware/tests test "-Dgroups=browser"
 ```
 
 Optionally set `$env:PWA_TEST_ACTIONS = '1'` before the browser test to create one

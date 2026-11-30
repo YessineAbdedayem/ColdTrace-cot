@@ -26,6 +26,8 @@ services:
       IAM_OPERATOR_PASSWORD: ${PHASE_A_PASSWORD:?temporary test password required}
   site-broker-two:
     image: eclipse-mosquitto:2.0.20
+    # Loopback-published so the Java test client (Paho) can publish straight to the second gateway.
+    ports: ["127.0.0.1:${SITE_TWO_PORT_HOST:-11884}:1883"]
     volumes:
       - ../../../gateway-iot/mosquitto/site/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - phase-a-site-two:/mosquitto/data

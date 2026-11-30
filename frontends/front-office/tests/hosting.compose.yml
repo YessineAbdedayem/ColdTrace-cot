@@ -21,11 +21,14 @@ services:
       - ./hosting-seed.js:/seed/hosting-seed.js:ro
   site-broker:
     image: eclipse-mosquitto:2.0.20
+    # Loopback-published so the Java test client (Paho) can publish from the host.
+    ports: ["127.0.0.1:${SITE_BROKER_PORT_HOST:-1883}:1883"]
     volumes:
       - ../../../gateway-iot/mosquitto/site/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     tmpfs: [/mosquitto/data]
   cloud-broker:
     image: eclipse-mosquitto:2.0.20
+    ports: ["127.0.0.1:${CLOUD_BROKER_PORT_HOST:-8883}:8883"]
     volumes:
       - ../../../gateway-iot/mosquitto/cloud/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ../../../gateway-iot/mosquitto/cloud/acl:/mosquitto/config/acl:ro
@@ -53,19 +56,23 @@ services:
       CLOUD_GATEWAY_PASSWORD: integration-only-pass
       BUFFER_MAX: "1000"
       REPLAY_BATCH: "20"
+  # Fake ESP32 sensors as a Node-RED flow (gateway-iot/simulator/flows.json), replacing the former
+  # Node service. Publishes telemetry to the site broker every second and serves the fault-control
+  # API on :4000 (the backend reaches it through SIM_CONTROL_URL).
   simulator:
-    image: node:22-alpine
+    image: nodered/node-red:4.1
     depends_on: [site-broker]
     volumes:
       - ../../../gateway-iot/simulator:/source:ro
-    working_dir: /tmp/simulator
-    command: ["sh", "-c", "cp /source/*.js /source/*.json . && npm install --no-audit --no-fund && npm start"]
+    tmpfs: ["/data:uid=1000,gid=1000"]
+    entrypoint: ["sh", "-c", "cp /source/flows.json /source/settings.js /source/sensors.json /data/ && exec ./entrypoint.sh"]
     environment:
-      BROKER_URL: mqtt://site-broker:1883
-      SIM_INTERVAL_MS: "1000"
+      PORT: "4000"
+      SITE_BROKER_HOST: site-broker
+      SITE_BROKER_PORT: "1883"
+      SITE_ID: site01
       SIM_BAD_RATE: "0"
       SIM_RANDOM_DOOR: "false"
-      SIM_CONTROL_PORT: "4000"
   # The ColdTrace WildFly (middleware/wildfly), as in production: one server, one virtual host per name, HTTPS only.
   # Published on HOSTING_HTTPS_PORT (13443) so it can run next to a normal stack; the tests use
   # https://www.coldtrace.test:13443, https://api.coldtrace.test:13443 and https://iam.coldtrace.test:13443.

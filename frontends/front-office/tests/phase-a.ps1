@@ -12,6 +12,10 @@ $env:HOSTING_CERTS_DIR = $certificates
 $env:HOSTING_TLS_PASSWORD = [Guid]::NewGuid().ToString('N')
 $env:PHASE_A_PASSWORD = [Guid]::NewGuid().ToString('N')
 $env:HOSTING_HTTPS_PORT = [string]$Port
+# Broker ports published on loopback so the Java test client (Paho) can publish from the host.
+$env:SITE_BROKER_PORT_HOST = '11883'
+$env:CLOUD_BROKER_PORT_HOST = '18883'
+$env:SITE_TWO_PORT_HOST = '11884'
 $env:PHASE_A_CERT_SCRIPT = (Join-Path $temporary 'scripts/gen-certs.sh').Replace('\','/')
 $env:PHASE_A_CERT_DIR = $certificates.Replace('\','/')
 $env:PHASE_A_WEB_SCRIPT = (Join-Path $repo 'middleware/wildfly/gen-web-cert.sh').Replace('\','/')
@@ -22,24 +26,19 @@ $ErrorActionPreference = 'Continue' # Windows PowerShell treats OpenSSL progress
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0) { throw "Temporary certificate generation failed; see $temporary/certificate-generation.log" }
 $project = "coldtrace-phase-a-check-$runId"
-$env:PHASE_A_CONFIG = Join-Path $temporary 'config.json'
-$config = @{certDir=$certificates; tlsPassword=$env:HOSTING_TLS_PASSWORD; password=$env:PHASE_A_PASSWORD; port=$Port; project=$project}
-[IO.File]::WriteAllText($env:PHASE_A_CONFIG, ($config | ConvertTo-Json))
+$env:PHASE_A_PROJECT = $project
 $chrome = Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'
 if (Test-Path -LiteralPath $chrome) { $env:BROWSER_EXECUTABLE = $chrome }
 $compose = @('compose','-p',$project,'-f',(Join-Path $PSScriptRoot 'hosting.compose.yml'),'-f',(Join-Path $PSScriptRoot 'phase-a.compose.yml'))
 Push-Location $repo
 try {
-    & npm.cmd ci --prefix frontends/front-office
-    if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
     if (!$env:BROWSER_EXECUTABLE) {
-        Push-Location frontends/front-office
-        try { & npx.cmd playwright install chromium; if ($LASTEXITCODE -ne 0) { throw 'Chromium installation failed' } }
-        finally { Pop-Location }
+        & mvn.cmd -q -f middleware/tests exec:java@install-browsers
+        if ($LASTEXITCODE -ne 0) { throw 'Chromium installation failed' }
     }
     & docker @compose up -d --build
     if ($LASTEXITCODE -ne 0) { throw 'Isolated Compose startup failed' }
-    & node frontends/front-office/tests/phase-a-integration.cjs
+    & mvn.cmd -q -f middleware/tests test "-Dgroups=phasea"
     if ($LASTEXITCODE -ne 0) { throw 'Phase A tests failed; see middleware/api/target/phase-a-evidence' }
 } finally {
     # Stop/remove ONLY containers in this unique test project. Retain its data volumes and temporary keys.
