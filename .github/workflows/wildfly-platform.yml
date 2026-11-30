@@ -26,7 +26,10 @@ jobs:
       PWA_TEST_PASSWORD: Integration-only-123!
       HOSTING_MUTATIONS: "1"
       PWA_TEST_ACTIONS: "1"
-      HOSTING_CERTS_DIR: ${{ runner.temp }}/coldtrace-phase-a-ci/certs
+      # A fixed folder, not ${{ runner.temp }}: the "runner" context is not allowed in a job's env, and GitHub
+      # then rejects the whole workflow without running any job. The name contains "coldtrace-phase-a-" so the
+      # Phase A fixture's throwaway-certificate check accepts it.
+      HOSTING_CERTS_DIR: /tmp/coldtrace-phase-a-ci/certs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,9 +40,9 @@ jobs:
       - name: Disposable certificates (MQTT broker and HTTPS) and the names of the virtual hosts
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/coldtrace-phase-a-ci/scripts" "$HOSTING_CERTS_DIR"
-          cp gateway-iot/scripts/gen-certs.sh "$RUNNER_TEMP/coldtrace-phase-a-ci/scripts/"
-          bash "$RUNNER_TEMP/coldtrace-phase-a-ci/scripts/gen-certs.sh"
+          mkdir -p /tmp/coldtrace-phase-a-ci/scripts "$HOSTING_CERTS_DIR"
+          cp gateway-iot/scripts/gen-certs.sh /tmp/coldtrace-phase-a-ci/scripts/
+          bash /tmp/coldtrace-phase-a-ci/scripts/gen-certs.sh
           HOSTING_TLS_PASSWORD="$(openssl rand -hex 16)"
           echo "::add-mask::$HOSTING_TLS_PASSWORD"
           echo "HOSTING_TLS_PASSWORD=$HOSTING_TLS_PASSWORD" >> "$GITHUB_ENV"
@@ -69,7 +72,8 @@ jobs:
           mkdir -p deployment
           $COMPOSE cp wildfly:/opt/jboss/wildfly/standalone/deployments/api-1.0.war deployment/api-1.0.war
           $COMPOSE cp wildfly:/opt/jboss/wildfly/standalone/deployments/iam-1.0.war deployment/iam-1.0.war
-          tar -czf deployment/frontoffice.tar.gz -C frontends/front-office index.html monitor.css monitor.js pwa.js sw.js manifest.webmanifest icons
+          tar -czf deployment/frontoffice.tar.gz -C frontends/front-office index.html monitor.css monitor.js reports.js notify.js pwa.js sw.js manifest.webmanifest icons vendor
+          tar -czf deployment/backoffice.tar.gz -C frontends/back-office index.html admin.css admin.js sw.js manifest.webmanifest
           tar -czf deployment/wildfly-config.tar.gz -C middleware/wildfly cli config deploy.sh
       - name: Logs
         if: always()
@@ -86,7 +90,7 @@ jobs:
           # Broker host ports distinct from the hosting stack, so both stacks publish without colliding.
           export SITE_BROKER_PORT_HOST=11883 CLOUD_BROKER_PORT_HOST=18883 SITE_TWO_PORT_HOST=11884
           # Isolated-fixture summary for the logs (replaces the former `node -e` config writer).
-          cat > "$RUNNER_TEMP/coldtrace-phase-a-ci/config.json" <<EOF
+          cat > /tmp/coldtrace-phase-a-ci/config.json <<EOF
           {"certDir":"$HOSTING_CERTS_DIR","httpsPort":14443,"siteBrokerPort":$SITE_BROKER_PORT_HOST,"cloudBrokerPort":$CLOUD_BROKER_PORT_HOST,"siteTwoPort":$SITE_TWO_PORT_HOST}
           EOF
           docker compose -f frontends/front-office/tests/hosting.compose.yml -f frontends/front-office/tests/phase-a.compose.yml up -d --build

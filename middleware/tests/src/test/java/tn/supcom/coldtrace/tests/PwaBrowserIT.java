@@ -276,7 +276,9 @@ class PwaBrowserIT {
             byte[] content = Files.readAllBytes(file);
             String text = new String(content, StandardCharsets.UTF_8);
             if (route.equals("/") || route.equals("/index.html")) {
-                text = text.replaceAll("<script src=\"monitor\\.js\"( defer)?></script>", "");
+                // Keep only pwa.js: monitor.js needs the real backend, and reports.js / notify.js / Chart.js
+                // depend on monitor.js's "auth", so leaving them in would throw "auth is not defined".
+                text = text.replaceAll("<script src=\"(vendor/chart\\.umd\\.min|monitor|reports|notify)\\.js\"( defer)?></script>\\s*", "");
                 content = text.getBytes(StandardCharsets.UTF_8);
             } else if (route.equals("/sw.js")) {
                 text = text.replaceAll("CACHE_PREFIX \\+ \"[^\"]+\"", "CACHE_PREFIX + \"" + version[0] + "\"");
