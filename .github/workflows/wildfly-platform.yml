@@ -24,9 +24,10 @@ jobs:
       PWA_TEST_ACTIONS: "1"
       # A fixed folder: the "runner" context (runner.temp) is not allowed in a job's env, and GitHub then rejects
       # the whole workflow without running any job. gen-certs.sh writes into ../certs next to its own copy.
-      HOSTING_CERTS_DIR: /tmp/coldtrace-ci/certs
+      # The name must contain "coldtrace-phase-a-": the Phase A test refuses any other certificate folder.
+      HOSTING_CERTS_DIR: /tmp/coldtrace-phase-a-ci/certs
       # Node's fetch and WebSocket trust the disposable development CA
-      NODE_EXTRA_CA_CERTS: /tmp/coldtrace-ci/certs/ca.crt
+      NODE_EXTRA_CA_CERTS: /tmp/coldtrace-phase-a-ci/certs/ca.crt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,9 +42,9 @@ jobs:
       - name: Disposable certificates (MQTT broker and HTTPS) and the names of the virtual hosts
         shell: bash
         run: |
-          mkdir -p /tmp/coldtrace-ci/scripts "$HOSTING_CERTS_DIR"
-          cp gateway-iot/scripts/gen-certs.sh /tmp/coldtrace-ci/scripts/
-          bash /tmp/coldtrace-ci/scripts/gen-certs.sh
+          mkdir -p /tmp/coldtrace-phase-a-ci/scripts "$HOSTING_CERTS_DIR"
+          cp gateway-iot/scripts/gen-certs.sh /tmp/coldtrace-phase-a-ci/scripts/
+          bash /tmp/coldtrace-phase-a-ci/scripts/gen-certs.sh
           HOSTING_TLS_PASSWORD="$(openssl rand -hex 16)"
           echo "::add-mask::$HOSTING_TLS_PASSWORD"
           echo "HOSTING_TLS_PASSWORD=$HOSTING_TLS_PASSWORD" >> "$GITHUB_ENV"
