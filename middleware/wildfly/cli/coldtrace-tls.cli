@@ -8,6 +8,8 @@ set keystore=`:resolve-expression(expression=${tls.keystore})`
 batch
 /subsystem=elytron/key-store=coldtrace-tls:add(path=$keystore,type=PKCS12,required=false,credential-reference={clear-text="${env.WEB_TLS_PASSWORD:unset}"})
 /subsystem=elytron/key-manager=coldtrace-tls:add(key-store=coldtrace-tls,credential-reference={clear-text="${env.WEB_TLS_PASSWORD:unset}"})
-/subsystem=elytron/server-ssl-context=coldtrace-tls:add(key-manager=coldtrace-tls,protocols=["TLSv1.3","TLSv1.2"])
+# Elytron keeps TLS 1.3 off until its cipher suites are named in cipher-suite-names (listing TLSv1.3 in protocols
+# is not enough). The TLS 1.2 suites stay on Elytron's default filter.
+/subsystem=elytron/server-ssl-context=coldtrace-tls:add(key-manager=coldtrace-tls,protocols=["TLSv1.3","TLSv1.2"],cipher-suite-names="TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256")
 /subsystem=undertow/server=default-server/https-listener=https:write-attribute(name=ssl-context,value=coldtrace-tls)
 run-batch

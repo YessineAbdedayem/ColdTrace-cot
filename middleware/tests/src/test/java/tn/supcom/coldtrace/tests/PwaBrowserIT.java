@@ -109,10 +109,10 @@ class PwaBrowserIT {
 
                 if ("1".equals(System.getenv("PWA_TEST_ACTIONS"))) {
                     APIResponse faultResp = context.request().get(api + "/api/dev/faults",
-                            com.microsoft.playwright.options.RequestOptions.create().setHeaders(apiHeaders));
+                            com.microsoft.playwright.options.RequestOptions.create().setHeader("Authorization", apiHeaders.get("Authorization")));
                     JsonArray faults = sensorsOf(faultResp.text());
                     JsonArray incidents = Jsons.array(context.request().get(api + "/api/incidents?status=open&limit=200",
-                            com.microsoft.playwright.options.RequestOptions.create().setHeaders(apiHeaders)).text());
+                            com.microsoft.playwright.options.RequestOptions.create().setHeader("Authorization", apiHeaders.get("Authorization"))).text());
                     JsonObject selected = null;
                     for (int i = 0; i < faults.size(); i++) {
                         JsonObject s = faults.getJsonObject(i);
@@ -180,7 +180,7 @@ class PwaBrowserIT {
                 page.unrouteAll();
                 if (savedFaultSensor != null) {
                     APIResponse restore = context.request().post(api + "/api/dev/faults",
-                            com.microsoft.playwright.options.RequestOptions.create().setHeaders(apiHeaders)
+                            com.microsoft.playwright.options.RequestOptions.create().setHeader("Authorization", apiHeaders.get("Authorization"))
                                     .setData(Map.of("sensorId", savedFaultSensor, "fault", savedFaultValue)));
                     assertEquals(200, restore.status(), "Restore tested sensor");
                 }
