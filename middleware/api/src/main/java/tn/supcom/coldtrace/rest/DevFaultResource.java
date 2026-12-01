@@ -41,7 +41,12 @@ public class DevFaultResource {
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     private final String baseUrl = System.getenv("SIM_CONTROL_URL");
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    // HTTP/1.1 only: by default Java asks plain-HTTP servers to upgrade to HTTP/2 (Upgrade: h2c), and Node-RED hands
+    // any "Upgrade" request to its WebSocket server, which drops it: the call failed and came back as a 502.
+    private final HttpClient http = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(3))
+            .build();
     private final Jsonb jsonb = JsonbBuilder.create();
 
     public record FaultRequest(String sensorId, String siteId, String fault) {
