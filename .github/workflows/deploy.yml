@@ -42,9 +42,11 @@ jobs:
         env:
           HOST: ${{ vars.DEPLOY_HOST }}
           USER_NAME: ${{ vars.DEPLOY_USER || 'coldtrace' }}
+        # "bash <script>": works even where the file lost its executable flag (a checkout from Windows).
+        # Exit code 255 means SSH itself failed: VM stopped, wrong DEPLOY_HOST, key or known_hosts mismatch.
         run: |
-          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes "$USER_NAME@$HOST" \
-            /opt/coldtrace/deploy/ubuntu/update.sh
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "$USER_NAME@$HOST" \
+            bash /opt/coldtrace/deploy/ubuntu/update.sh
       - name: Forget the key
         if: always()
         run: rm -f ~/.ssh/deploy
