@@ -286,7 +286,10 @@ class PwaBrowserIT {
             } else if (route.equals("/monitor.css")) {
                 content = (text + "\n/* " + version[0] + " */").getBytes(StandardCharsets.UTF_8);
             }
-            String ext = route.contains(".") ? route.substring(route.lastIndexOf('.')) : "";
+            // The type of the file served, not of the URL: "/" is index.html, and sent as octet-stream Chromium
+            // would treat it as a download and abort the navigation (net::ERR_ABORTED).
+            String name = file.getFileName().toString();
+            String ext = name.contains(".") ? name.substring(name.lastIndexOf('.')) : "";
             exchange.getResponseHeaders().set("Content-Type", types.getOrDefault(ext, "application/octet-stream"));
             exchange.getResponseHeaders().set("Cache-Control", "no-store");
             exchange.sendResponseHeaders(200, content.length);
