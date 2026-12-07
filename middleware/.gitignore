@@ -1,0 +1,2 @@
+# Maven output of every module (core, api, iam, tests)
+target/

@@ -101,11 +101,12 @@ docker compose up -d --build iam
 docker compose logs -f iam        # "Created user ...", "IAM ready: 3 user(s), 1 enabled administrator(s)"
 ```
 
-The unit tests (17) run during `docker build`:
-- the JWT checks: forged payload, another key, `none` algorithm, expiry, issuer, audience, garbage;
-- the keys, the login guard, the password and username rules.
+The unit tests run during `docker build`:
+- in [middleware/core](../core), shared with the API: the JWT checks (forged payload, another key, `none` algorithm,
+  expiry, issuer, audience, garbage), the PEM keys and the MongoDB settings;
+- here: the key files, the login guard, the password and username rules.
 
-To run them alone, with JDK 21: `mvn test`.
+To run them alone, with JDK 21, from the repository root: `mvn -f middleware/pom.xml -pl iam -am test`.
 
 **Live test, 16 Nov 2026 (all passed):**
 - **Login:** wrong password and unknown user give the same 401; the token has the right claims, RS256.

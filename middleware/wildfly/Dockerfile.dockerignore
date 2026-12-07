@@ -1,5 +1,8 @@
 # The build context is the repository root: send Docker only what the image needs.
 *
+!middleware/pom.xml
+!middleware/core/pom.xml
+!middleware/core/src
 !middleware/api/pom.xml
 !middleware/api/src
 !middleware/iam/pom.xml

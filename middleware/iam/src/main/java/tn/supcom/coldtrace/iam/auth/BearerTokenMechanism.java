@@ -7,7 +7,7 @@ import jakarta.security.enterprise.authentication.mechanism.http.HttpAuthenticat
 import jakarta.security.enterprise.authentication.mechanism.http.HttpMessageContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tn.supcom.coldtrace.iam.token.Jwt;
+import tn.supcom.coldtrace.core.token.Jwt;
 import tn.supcom.coldtrace.iam.token.TokenService;
 
 import java.util.logging.Logger;

@@ -7,6 +7,7 @@ import jakarta.security.enterprise.authentication.mechanism.http.HttpAuthenticat
 import jakarta.security.enterprise.authentication.mechanism.http.HttpMessageContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import tn.supcom.coldtrace.core.token.Jwt;
 
 import java.io.IOException;
 import java.security.PublicKey;
@@ -26,8 +27,6 @@ import java.util.logging.Logger;
 @ApplicationScoped
 public class BearerTokenMechanism implements HttpAuthenticationMechanism {
 
-    public static final String ISSUER = "coldtrace-iam";
-    public static final String AUDIENCE = "coldtrace";
     private static final Logger LOG = Logger.getLogger(BearerTokenMechanism.class.getName());
 
     @Inject
@@ -60,7 +59,7 @@ public class BearerTokenMechanism implements HttpAuthenticationMechanism {
             return AuthenticationStatus.SEND_FAILURE;
         }
         try {
-            Jwt.Claims claims = Jwt.verify(token, key, ISSUER, AUDIENCE, Instant.now());
+            Jwt.Claims claims = Jwt.verify(token, key, Jwt.ISSUER, Jwt.AUDIENCE, Instant.now());
             return context.notifyContainerAboutLogin(claims.subject(), claims.groups());
         } catch (Jwt.InvalidTokenException e) {
             LOG.fine("Token refused on " + path + ": " + e.getMessage());

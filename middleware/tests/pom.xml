@@ -4,11 +4,6 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>tn.supcom</groupId>
-    <artifactId>coldtrace-tests</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
-
     <!--
       Platform integration suite for ColdTrace. Everything here is JUnit 5; it talks to the
       running WildFly over HTTPS (java.net.http.HttpClient), publishes real telemetry to the
@@ -19,27 +14,29 @@
       frontends/front-office/tests/hosting.compose.yml (and, for the phase-a tag, its overlay).
       Select a suite with a JUnit tag, e.g.  mvn -f middleware/tests test -Dgroups=hosting
       Tags: hosting (smoke, gateway contract, service worker), browser (PWA), phasea (14 scenarios).
+
+      Versions come from the parent (middleware/pom.xml). A plain build of the parent leaves this module out
+      (profile "integration-tests"), since it needs the running stack.
     -->
-    <properties>
-        <maven.compiler.release>21</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <junit.version>5.11.4</junit.version>
-        <playwright.version>1.49.0</playwright.version>
-    </properties>
+    <parent>
+        <groupId>tn.supcom</groupId>
+        <artifactId>coldtrace-middleware</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>coldtrace-tests</artifactId>
+    <packaging>jar</packaging>
 
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
-            <scope>test</scope>
         </dependency>
 
         <!-- Real MQTT publishing to the site and cloud brokers -->
         <dependency>
             <groupId>org.eclipse.paho</groupId>
             <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
-            <version>1.2.5</version>
             <scope>test</scope>
         </dependency>
 
@@ -47,7 +44,6 @@
         <dependency>
             <groupId>com.microsoft.playwright</groupId>
             <artifactId>playwright</artifactId>
-            <version>${playwright.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -55,14 +51,11 @@
         <dependency>
             <groupId>jakarta.json</groupId>
             <artifactId>jakarta.json-api</artifactId>
-            <version>2.1.3</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.eclipse.parsson</groupId>
             <artifactId>parsson</artifactId>
-            <version>1.1.7</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -70,13 +63,7 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.2</version>
                 <configuration>
                     <!-- Integration suites: select one with a JUnit tag, e.g. -Dgroups=hosting -->
                     <includes>
@@ -94,7 +81,6 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>install-browsers</id>

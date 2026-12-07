@@ -1,17 +1,15 @@
 package tn.supcom.coldtrace.security;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import tn.supcom.coldtrace.core.token.Pem;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.security.KeyFactory;
 import java.security.PublicKey;
-import java.security.spec.X509EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.logging.Logger;
 
 /**
@@ -60,7 +58,7 @@ public class IamPublicKey {
             if (r.statusCode() != 200) {
                 throw new IllegalStateException("HTTP " + r.statusCode());
             }
-            PublicKey fresh = parse(r.body());
+            PublicKey fresh = Pem.readPublic(r.body());
             boolean changed = key == null || !java.util.Arrays.equals(key.getEncoded(), fresh.getEncoded());
             key = fresh;
             fetchedAt = now;
@@ -74,11 +72,6 @@ public class IamPublicKey {
             LOG.warning("Cannot fetch the token key from " + iamUrl + " (" + e.getClass().getSimpleName() + ")"
                     + (key == null ? ": logins refused until it answers" : ": keeping the current key"));
         }
-    }
-
-    static PublicKey parse(String pem) throws Exception {
-        String body = pem.replaceAll("-----(BEGIN|END) [A-Z ]+-----", "").replaceAll("\\s", "");
-        return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(body)));
     }
 
     private static String trimSlash(String url) {

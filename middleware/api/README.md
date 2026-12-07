@@ -82,8 +82,9 @@ Every endpoint except `/api/health` needs a token from the login server
   The API keeps its key while the IAM is down, so tokens it signed keep working.
 - **The WebSocket:** an upgrade without a valid token is refused. A session that still arrives without a user is closed
   (code 1008).
-- **The code:** `security/Jwt.java` is a copy of the IAM's verifier, and `security/Access.java` holds the public paths
-  and where the token is. Both are unit tested.
+- **The code:** the token check itself (`Jwt`) and the PEM key reader are shared with the IAM in
+  [middleware/core](../core) (`tn.supcom.coldtrace.core.token`), not copied. `security/Access.java` holds the public
+  paths and where the token is. All are unit tested.
 
 ```powershell
 $pw = (Select-String -Path gateway-iot\.env -Pattern '^IAM_OPERATOR_PASSWORD=').Line.Split('=', 2)[1]
@@ -232,13 +233,14 @@ container (this folder's `Dockerfile`), for development only.
 ### 1. Build the image
 
 ```bash
-cd middleware/api
-docker build -t coldtrace-api .
+cd middleware
+docker build -f api/Dockerfile -t coldtrace-api .
 ```
 
+The build context is `middleware/`, because the API is built with the parent POM and the shared `core` module.
 The Dockerfile is multi-stage: Maven builds the WAR, then it is copied into WildFly as `ROOT.war`.
-You don't need Java or Maven on your machine. To build just the WAR locally you need JDK 21: `mvn -q package`
-(output: `target/coldtrace-api.war`).
+You don't need Java or Maven on your machine. To build just the WAR locally you need JDK 21:
+`mvn -q -f middleware/pom.xml -pl api -am package` (output: `middleware/api/target/coldtrace-api.war`).
 
 ### 2. Environment variables
 

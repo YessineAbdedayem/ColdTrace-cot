@@ -9,20 +9,15 @@
 # Build context: the repository root (see gateway-iot/docker-compose.yml).
 # ARG ENV picks the properties files: config/<script>-<ENV>.properties.
 
-# --- 1. Build the two WARs (their unit tests run here too) -----------------------------------------------------
-FROM maven:3.9-eclipse-temurin-21 AS api
+# --- 1. Build the two WARs with the parent POM (middleware/pom.xml): core first, then iam and api, which both ----
+#        bundle it. The unit tests of the three modules run here too. The Maven cache survives between builds.
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
-COPY middleware/api/pom.xml .
-RUN mvn -q -B dependency:go-offline
-COPY middleware/api/src ./src
-RUN mvn -q -B package
-
-FROM maven:3.9-eclipse-temurin-21 AS iam
-WORKDIR /build
-COPY middleware/iam/pom.xml .
-RUN mvn -q -B dependency:go-offline
-COPY middleware/iam/src ./src
-RUN mvn -q -B package
+COPY middleware/pom.xml ./pom.xml
+COPY middleware/core/ ./core/
+COPY middleware/iam/ ./iam/
+COPY middleware/api/ ./api/
+RUN --mount=type=cache,target=/root/.m2 mvn -q -B package
 
 # --- 2. WildFly ------------------------------------------------------------------------------------------------
 FROM quay.io/wildfly/wildfly:42.0.0.Final-jdk21
@@ -47,8 +42,8 @@ COPY middleware/wildfly/configure.sh /opt/jboss/configure.sh
 RUN bash /opt/jboss/configure.sh "$ENV"
 
 # The applications, named <name>-<version>.war as add-api.cli expects (host default-web-module).
-COPY --from=api /build/target/coldtrace-api.war /opt/jboss/wildfly/standalone/deployments/api-1.0.war
-COPY --from=iam /build/target/coldtrace-iam.war /opt/jboss/wildfly/standalone/deployments/iam-1.0.war
+COPY --from=build /build/api/target/coldtrace-api.war /opt/jboss/wildfly/standalone/deployments/api-1.0.war
+COPY --from=build /build/iam/target/coldtrace-iam.war /opt/jboss/wildfly/standalone/deployments/iam-1.0.war
 
 # The IAM's token signing keys live in /keys (a Docker volume); the TLS keystore is mounted in /certs.
 USER root

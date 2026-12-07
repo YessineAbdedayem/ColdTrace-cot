@@ -1,6 +1,5 @@
 package tn.supcom.coldtrace.iam.db;
 
-import com.mongodb.ConnectionString;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
@@ -8,12 +7,13 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import tn.supcom.coldtrace.core.db.MongoSettings;
 
 import java.util.logging.Logger;
 
 /**
- * The IAM's MongoDB database. MONGO_URI is the platform's app user (users live in coldtrace.users), e.g.
- * mongodb://USER:PASSWORD@mongo:27017/coldtrace?authSource=coldtrace
+ * The IAM's MongoDB database (users live in coldtrace.users). Where it is (MONGO_URI) is read the same way as in the
+ * API: MongoSettings, in middleware/core.
  */
 @ApplicationScoped
 public class MongoProducer {
@@ -25,12 +25,10 @@ public class MongoProducer {
 
     @PostConstruct
     void init() {
-        String uri = System.getenv("MONGO_URI");
-        ConnectionString cs = new ConnectionString(uri == null || uri.isBlank() ? "mongodb://localhost:27017/coldtrace" : uri);
-        dbName = cs.getDatabase() == null ? "coldtrace" : cs.getDatabase();
-        client = MongoClients.create(cs);
-        // Never log the URI itself: it contains the password.
-        LOG.info("MongoDB client for hosts " + cs.getHosts() + ", database '" + dbName + "'");
+        MongoSettings settings = MongoSettings.fromEnvironment();
+        dbName = settings.database();
+        client = MongoClients.create(settings.connection());
+        LOG.info("MongoDB client for " + settings.describe());
     }
 
     @Produces

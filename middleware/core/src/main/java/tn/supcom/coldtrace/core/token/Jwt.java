@@ -1,4 +1,4 @@
-package tn.supcom.coldtrace.iam.token;
+package tn.supcom.coldtrace.core.token;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -23,11 +23,16 @@ import java.util.Set;
  * Signed tokens in the JWT format (RFC 7519), RS256 only: the IAM signs with its private key, and anyone holding the
  * public key (the API) can check a token without asking the IAM.
  *
- * Kept free of WildFly and MongoDB, so it can be unit tested. The same checks run in the API (step 2).
+ * Shared by both services (middleware/core): the IAM signs with {@link #sign}, the API and the IAM check with
+ * {@link #verify}. Kept free of WildFly and MongoDB, so it can be unit tested.
  */
 public final class Jwt {
 
     public static final String ALG = "RS256";
+    /** Who signs the tokens (claim "iss"): the IAM. */
+    public static final String ISSUER = "coldtrace-iam";
+    /** Who the tokens are for (claim "aud"): the ColdTrace services. */
+    public static final String AUDIENCE = "coldtrace";
     /** Clock difference tolerated between the IAM and the services that check its tokens. */
     public static final long LEEWAY_SECONDS = 30;
 

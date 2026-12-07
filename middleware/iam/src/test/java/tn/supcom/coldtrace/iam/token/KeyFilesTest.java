@@ -2,6 +2,7 @@ package tn.supcom.coldtrace.iam.token;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tn.supcom.coldtrace.core.token.Pem;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,8 +27,8 @@ class KeyFilesTest {
     @Test
     void thePublicPemReadsBack(@TempDir Path dir) throws Exception {
         KeyPair keys = KeyFiles.loadOrCreate(dir);
-        String pem = KeyFiles.publicPem(keys.getPublic());
+        String pem = Files.readString(dir.resolve(KeyFiles.PUBLIC));
         assertTrue(pem.startsWith("-----BEGIN PUBLIC KEY-----"));
-        assertArrayEquals(keys.getPublic().getEncoded(), KeyFiles.readPublic(pem).getEncoded());
+        assertArrayEquals(keys.getPublic().getEncoded(), Pem.readPublic(pem).getEncoded());
     }
 }

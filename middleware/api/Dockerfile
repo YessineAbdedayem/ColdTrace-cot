@@ -1,10 +1,14 @@
+# Development only: this service alone in its own WildFly. Build context: middleware/ (the parent POM and core),
+#   cd middleware && docker build -f api/Dockerfile -t coldtrace-api .
 # Stage 1: build the WAR
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
-COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
-COPY src ./src
-RUN mvn -q -B package
+COPY pom.xml ./pom.xml
+COPY core/pom.xml ./core/pom.xml
+COPY core/src ./core/src
+COPY api/pom.xml ./api/pom.xml
+COPY api/src ./api/src
+RUN --mount=type=cache,target=/root/.m2 mvn -q -B -pl api -am package
 
 # Stage 2: WildFly 42 (Jakarta EE 11) on JDK 21
 FROM quay.io/wildfly/wildfly:42.0.0.Final-jdk21
@@ -14,5 +18,5 @@ RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --std-out=disca
 /subsystem=undertow/application-security-domain=other:write-attribute(name=integrated-jaspi,value=false),\
 stop-embedded-server" \
  && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history
-COPY --from=build /build/target/coldtrace-api.war /opt/jboss/wildfly/standalone/deployments/ROOT.war
+COPY --from=build /build/api/target/coldtrace-api.war /opt/jboss/wildfly/standalone/deployments/ROOT.war
 EXPOSE 8080

@@ -4,6 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.json.Json;
 import jakarta.json.JsonArrayBuilder;
+import tn.supcom.coldtrace.core.token.Jwt;
+import tn.supcom.coldtrace.core.token.Pem;
 
 import java.nio.file.Path;
 import java.security.KeyPair;
@@ -21,8 +23,6 @@ import java.util.logging.Logger;
 @ApplicationScoped
 public class TokenService {
 
-    public static final String ISSUER = "coldtrace-iam";
-    public static final String AUDIENCE = "coldtrace";
     private static final Logger LOG = Logger.getLogger(TokenService.class.getName());
 
     private KeyPair keys;
@@ -51,18 +51,18 @@ public class TokenService {
         JsonArrayBuilder groups = Json.createArrayBuilder();
         new TreeSet<>(roles).forEach(groups::add);
         String token = Jwt.sign(Json.createObjectBuilder()
-                .add("iss", ISSUER).add("aud", AUDIENCE).add("sub", username).add("name", name == null ? username : name)
+                .add("iss", Jwt.ISSUER).add("aud", Jwt.AUDIENCE).add("sub", username).add("name", name == null ? username : name)
                 .add("groups", groups).add("iat", now.getEpochSecond()).add("exp", exp.getEpochSecond())
                 .add("jti", UUID.randomUUID().toString()).build(), keyId, keys.getPrivate());
         return new Issued(token, ttlSeconds, exp);
     }
 
     public Jwt.Claims verify(String token) throws Jwt.InvalidTokenException {
-        return Jwt.verify(token, keys.getPublic(), ISSUER, AUDIENCE, Instant.now());
+        return Jwt.verify(token, keys.getPublic(), Jwt.ISSUER, Jwt.AUDIENCE, Instant.now());
     }
 
     public String publicKeyPem() {
-        return KeyFiles.publicPem(keys.getPublic());
+        return Pem.publicKey(keys.getPublic());
     }
 
     public String keyId() {

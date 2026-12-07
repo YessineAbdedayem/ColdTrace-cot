@@ -1,4 +1,4 @@
-package tn.supcom.coldtrace.security;
+package tn.supcom.coldtrace.core.token;
 
 import jakarta.json.Json;
 import jakarta.json.JsonObject;

@@ -60,9 +60,11 @@ n'utilise pas Nginx. Voir aussi [le lancement local](docs/LANCEMENT-LOCAL.md).
 │   ├── front-office/              # PWA : moniteur, manifeste, service worker, icônes et tests
 │   └── back-office/               # PWA d'administration : sites, capteurs, seuils, utilisateurs, ingestion
 ├── middleware/
-│   ├── api/                       # Projet Maven existant : ingestion, alertes, REST et WebSocket
-│   ├── core/                      # Réservé ; aucun module Maven pour le moment
-│   ├── iam/                       # Serveur de connexion (Jakarta Security) : utilisateurs, rôles, jetons signés
+│   ├── pom.xml                    # POM parent Maven : modules, versions et plugins écrits une seule fois
+│   ├── core/                      # Code partagé par api et iam (JWT, clés PEM, réglages MongoDB) : coldtrace-core.jar
+│   ├── api/                       # api.war : ingestion, alertes, REST et WebSocket (dépend de core)
+│   ├── iam/                       # iam.war : connexion (Jakarta Security), utilisateurs, rôles, jetons signés (dépend de core)
+│   ├── tests/                     # Tests d'intégration (JUnit, Playwright) contre la plateforme démarrée
 │   └── wildfly/                   # LE serveur WildFly : scripts du cours + propriétés dev/prod, image Docker, déploiement
 ├── gateway-iot/                    # Node-RED, brokers MQTT, simulateur, firmware ESP32 et stack Docker Compose
 ├── deploy/                        # Déploiement sur un serveur cloud Ubuntu (git clone, puis git pull)
@@ -110,8 +112,8 @@ Le moniteur ([frontends/front-office/](frontends/front-office/README.md)) est se
 par défaut. Le serveur de connexion est dans [middleware/iam/](middleware/iam/README.md) : connexion, rôles (`admin`,
 `quality`, `operator`) et jetons signés. **L'API, le WebSocket d'alertes et le moniteur demandent une connexion** :
 le moniteur affiche un écran de connexion, et chaque acquittement est signé par le compte connecté. Seul
-`/api/health` reste public. Le Back Office (une page provisoire sur `admin.coldtrace.test`) et `core/` restent à
-construire.
+`/api/health` reste public. Le code commun aux deux services (format JWT, clés PEM, connexion MongoDB) est écrit une
+seule fois dans `middleware/core/` ; `mvn -f middleware/pom.xml package` construit core, iam puis api avec leurs tests.
 
 Le Front Office peut être installé depuis un navigateur compatible. Hors ligne, seule l'interface statique reste
 disponible : les valeurs des mesures sont masquées et les actions désactivées. Aucune donnée opérationnelle n'est

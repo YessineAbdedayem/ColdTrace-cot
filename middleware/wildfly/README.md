@@ -71,7 +71,8 @@ domain. There are no secrets in these files.
 
 **Development (Docker):** `configure.sh` applies every script **when the image is built**, on an embedded server, with
 the `-dev` properties:
-- `Dockerfile` builds both WARs (their unit tests run there too) and copies the front-office files;
+- `Dockerfile` builds both WARs with the parent POM `middleware/pom.xml` (core, then iam and api; their unit tests
+  run there too) and copies the front-office files;
 - it names the WARs `api-1.0.war` and `iam-1.0.war`, as `add-api.cli` expects.
 
 **A real server:** `deploy.sh` runs each script with the course's command, then deploys the WARs:
