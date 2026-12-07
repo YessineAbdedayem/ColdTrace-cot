@@ -103,6 +103,7 @@ jobs:
             deployment/
             frontends/front-office/test-results/
             middleware/api/target/phase-a-evidence/
+            middleware/tests/target/surefire-reports/
       - name: Stop the isolated stack (no persistent volumes)
         if: always()
         run: $COMPOSE down
