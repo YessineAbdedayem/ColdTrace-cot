@@ -184,7 +184,7 @@ remove the offline shell; visit online again to prepare it.
 ## Automated PWA checks
 
 The PWA checks are part of the Java integration suite (`middleware/tests`, Playwright for Java).
-From the repository root, with a JDK 21 and Maven and the stack running:
+From the repository root, with a JDK 25 and Maven and the stack running:
 
 ```powershell
 $env:FRONT_OFFICE_URL = 'https://www.coldtrace.test:13443'

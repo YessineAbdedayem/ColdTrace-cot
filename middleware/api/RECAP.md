@@ -36,10 +36,10 @@ ESP32 / simulator ──> site broker ──> Node-RED gateway ──MQTTS──
 
 | Item | Choice | Why |
 |---|---|---|
-| Language | Java 21 | LTS version |
+| Language | Java 25 | LTS version |
 | Platform | Jakarta EE 11 (`jakarta.jakartaee-api` 11.0.0, `provided`) | WildFly supplies the implementation |
-| Server | WildFly 42 (`quay.io/wildfly/wildfly:42.0.0.Final-jdk21`) | Latest tag on quay.io. Its release notes say it supports EE 11 on Java SE 17 and 21 |
-| Database driver | `mongodb-driver-sync` 5.14.0 | Latest 5.x on Maven Central |
+| Server | WildFly 42.0.1 (`quay.io/wildfly/wildfly:42.0.1.Final-jdk25`) | Latest 42.x tag on quay.io, the JDK 25 build |
+| Database driver | `mongodb-driver-sync` 5.14.0 | Listed by MongoDB as compatible with server 9.0 (5.15 and 5.16 are not in its table yet) |
 | MQTT client | Eclipse Paho `mqttv3` 1.2.5 | Simple, stable, TLS and automatic reconnect |
 | JSON | JSON-B (Yasson, included in WildFly) | Standard Jakarta API |
 | Live alerts | Jakarta WebSocket | Standard Jakarta API, no extra library |
@@ -51,7 +51,7 @@ No extra frameworks: no Spring, no Quarkus, no Lombok.
 
 ```
 middleware/api/
-├── pom.xml                          # WAR "coldtrace-api", Java 21, dependencies, test dependencies
+├── pom.xml                          # WAR "coldtrace-api", Java 25, dependencies, test dependencies
 ├── Dockerfile                       # stage 1: Maven build + tests, stage 2: WildFly 42 + ROOT.war
 ├── README.md                        # how to build, configure, run and test
 ├── RECAP.md                         # this file

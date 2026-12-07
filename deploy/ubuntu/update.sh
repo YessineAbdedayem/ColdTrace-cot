@@ -17,6 +17,8 @@ after="$(git rev-parse --short HEAD)"
 echo "Code: $before -> $after"
 
 bash deploy/ubuntu/render-config.sh "$DOMAIN"
+# Brings the MongoDB data up to the version of the compose file first (backup + step-by-step upgrade, kept data).
+bash gateway-iot/scripts/mongo-upgrade.sh "${COMPOSE[@]}"
 "${COMPOSE[@]}" up -d --build --remove-orphans
 docker image prune -f >/dev/null
 

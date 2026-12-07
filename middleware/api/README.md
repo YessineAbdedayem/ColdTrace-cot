@@ -11,7 +11,7 @@ Back-end skeleton for ColdTrace:
 - REST endpoints (sensors, incidents, gateways and acknowledgement), consumed by the independent
   [Front Office](../../frontends/front-office/README.md)
 
-Stack: Java 21, Jakarta EE 11 (`jakarta.jakartaee-api` 11.0.0), WildFly 42 (`quay.io/wildfly/wildfly:42.0.0.Final-jdk21`),
+Stack: Java 25, Jakarta EE 11 (`jakarta.jakartaee-api` 11.0.0), WildFly 42 (`quay.io/wildfly/wildfly:42.0.1.Final-jdk25`),
 MongoDB Java driver 5.14 (sync), Eclipse Paho MQTT v3 1.2.5.
 
 ```
@@ -219,7 +219,7 @@ the live test), the early warning opened at 3.0 °C, about 5 minutes before the 
 
 ## Tests
 
-`mvn test` needs JDK 21 or later. The tests check the API against the example messages in the format document, and
+`mvn test` needs JDK 25 or later. The tests check the API against the example messages in the format document, and
 they also run during `docker build`. To test the whole system by hand (readings, incidents, WebSocket, outage), see
 [Tester le système pas à pas](../../README.md#tester-le-système-pas-à-pas) in the root README.
 
@@ -239,7 +239,7 @@ docker build -f api/Dockerfile -t coldtrace-api .
 
 The build context is `middleware/`, because the API is built with the parent POM and the shared `core` module.
 The Dockerfile is multi-stage: Maven builds the WAR, then it is copied into WildFly as `ROOT.war`.
-You don't need Java or Maven on your machine. To build just the WAR locally you need JDK 21:
+You don't need Java or Maven on your machine. To build just the WAR locally you need JDK 25:
 `mvn -q -f middleware/pom.xml -pl api -am package` (output: `middleware/api/target/coldtrace-api.war`).
 
 ### 2. Environment variables

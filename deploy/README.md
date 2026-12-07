@@ -46,6 +46,11 @@ for the domain ([`ubuntu/render-config.sh`](ubuntu/render-config.sh)), rebuilds 
 waits until `https://api.<domain>/api/health` answers. Data stays in the Docker volumes (MongoDB, the durable inbox,
 the token and push keys).
 
+When the MongoDB image of the compose file is a newer major version, `update.sh` first runs
+[`gateway-iot/scripts/mongo-upgrade.sh`](../gateway-iot/scripts/mongo-upgrade.sh): a full backup in
+`/opt/coldtrace/backups/`, then the data is raised one major version at a time (7.0 → 8.0 → 9.0), keeping
+users and indexes. It does nothing once the data is up to date.
+
 ### From GitHub Actions
 
 [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs `update.sh` over SSH after the

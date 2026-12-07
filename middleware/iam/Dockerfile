@@ -1,7 +1,7 @@
 # Development only: this service alone in its own WildFly. Build context: middleware/ (the parent POM and core),
 #   cd middleware && docker build -f iam/Dockerfile -t coldtrace-iam .
 # Stage 1: build the WAR (tests run here too)
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY pom.xml ./pom.xml
 COPY core/pom.xml ./core/pom.xml
@@ -10,8 +10,8 @@ COPY iam/pom.xml ./iam/pom.xml
 COPY iam/src ./iam/src
 RUN --mount=type=cache,target=/root/.m2 mvn -q -B -pl iam -am package
 
-# Stage 2: WildFly 42 (Jakarta EE 11) on JDK 21, same as the API
-FROM quay.io/wildfly/wildfly:42.0.0.Final-jdk21
+# Stage 2: WildFly 42 (Jakarta EE 11) on JDK 25, same as the API
+FROM quay.io/wildfly/wildfly:42.0.1.Final-jdk25
 # Jakarta Security with our own mechanism: WildFly must trust the caller it logs in, not look it up again
 # in its own user files (integrated JASPI off for the "other" application security domain).
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --std-out=discard,\

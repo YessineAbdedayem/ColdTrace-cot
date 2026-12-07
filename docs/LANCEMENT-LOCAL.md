@@ -40,7 +40,7 @@ Le script fait tout, et ne refait pas ce qui existe déjà :
   - `.\start` les génère s'ils manquent ;
   - ils ne servent qu'à créer les comptes absents.
 - **Les ports 80 et 443** de la machine doivent être libres.
-- **Java :** Docker fournit JDK 21 et Maven ; le JDK 11 du poste n'est pas utilisé.
+- **Java :** Docker fournit JDK 25 et Maven ; le JDK 11 du poste n'est pas utilisé.
 
 ## Démarrage à la main
 

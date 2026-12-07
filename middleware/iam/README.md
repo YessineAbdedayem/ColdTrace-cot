@@ -106,7 +106,7 @@ The unit tests run during `docker build`:
   expiry, issuer, audience, garbage), the PEM keys and the MongoDB settings;
 - here: the key files, the login guard, the password and username rules.
 
-To run them alone, with JDK 21, from the repository root: `mvn -f middleware/pom.xml -pl iam -am test`.
+To run them alone, with JDK 25, from the repository root: `mvn -f middleware/pom.xml -pl iam -am test`.
 
 **Live test, 16 Nov 2026 (all passed):**
 - **Login:** wrong password and unknown user give the same 401; the token has the right claims, RS256.

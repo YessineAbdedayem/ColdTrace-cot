@@ -2,5 +2,8 @@
 /output.txt
 /CHANGES.md
 
+# Database backups written by gateway-iot/scripts/mongo-upgrade.sh
+/backups/
+
 # WildFly settings generated for a cloud domain by deploy/ubuntu/render-config.sh
 /middleware/wildfly/config/*-cloud.properties

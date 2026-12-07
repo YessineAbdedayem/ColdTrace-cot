@@ -11,7 +11,7 @@
 
 # --- 1. Build the two WARs with the parent POM (middleware/pom.xml): core first, then iam and api, which both ----
 #        bundle it. The unit tests of the three modules run here too. The Maven cache survives between builds.
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY middleware/pom.xml ./pom.xml
 COPY middleware/core/ ./core/
@@ -20,7 +20,7 @@ COPY middleware/api/ ./api/
 RUN --mount=type=cache,target=/root/.m2 mvn -q -B package
 
 # --- 2. WildFly ------------------------------------------------------------------------------------------------
-FROM quay.io/wildfly/wildfly:42.0.0.Final-jdk21
+FROM quay.io/wildfly/wildfly:42.0.1.Final-jdk25
 ARG ENV=dev
 
 # Static sites: only the public files, never tests, READMEs or configuration.
